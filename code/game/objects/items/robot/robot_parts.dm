@@ -227,6 +227,9 @@
 
 	if(istype(tool, /obj/item/bodypart/chest/robot))
 		var/obj/item/bodypart/chest/robot/new_chestpiece = tool
+		if(!new_chestpiece.cyborg_chassis_compatible)
+			to_chat(user, span_warning("\The [new_chestpiece] is designed for humanoid augmentation, not cyborg assembly!"))
+			return ITEM_INTERACT_BLOCKING
 		if(chest)
 			return ITEM_INTERACT_BLOCKING
 
@@ -249,6 +252,9 @@
 
 	if(istype(tool, /obj/item/bodypart/head/robot))
 		var/obj/item/bodypart/head/robot/new_headpiece = tool
+		if(!new_headpiece.cyborg_chassis_compatible)
+			to_chat(user, span_warning("\The [new_headpiece] is designed for humanoid augmentation, not cyborg assembly!"))
+			return ITEM_INTERACT_BLOCKING
 		if(locate(/obj/item/organ) in new_headpiece)
 			to_chat(user, span_warning("There are organs inside [new_headpiece]!"))
 			return ITEM_INTERACT_BLOCKING

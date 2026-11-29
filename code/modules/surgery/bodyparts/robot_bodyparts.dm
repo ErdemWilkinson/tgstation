@@ -248,6 +248,8 @@
 
 	var/wired = FALSE
 	var/obj/item/stock_parts/power_store/cell = null
+	/// Whether this torso can be wired, fitted with a cell, and assembled onto a cyborg endoskeleton.
+	var/cyborg_chassis_compatible = TRUE
 
 /obj/item/bodypart/chest/robot/generate_icon_key()
 	. = ..()
@@ -317,6 +319,9 @@
 			), AUGMENTATION_TRAIT)
 
 /obj/item/bodypart/chest/robot/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(!cyborg_chassis_compatible)
+		return ..()
+
 	if(istype(tool, /obj/item/stock_parts/power_store/cell))
 		if(cell)
 			to_chat(user, span_warning("A cell is already present in [src]!"))
@@ -342,7 +347,7 @@
 
 /obj/item/bodypart/chest/robot/wirecutter_act(mob/living/user, obj/item/cutter)
 	. = ..()
-	if(!wired)
+	if(!cyborg_chassis_compatible || !wired)
 		return
 	. = TRUE
 	cutter.play_tool_sound(src)
@@ -351,7 +356,9 @@
 	wired = FALSE
 
 /obj/item/bodypart/chest/robot/screwdriver_act(mob/living/user, obj/item/screwtool)
-	..()
+	. = ..()
+	if(!cyborg_chassis_compatible)
+		return
 	. = TRUE
 	if(!cell)
 		to_chat(user, span_warning("There's no power cell installed in [src]!"))
@@ -362,6 +369,8 @@
 
 /obj/item/bodypart/chest/robot/examine(mob/user)
 	. = ..()
+	if(!cyborg_chassis_compatible)
+		return
 	if(cell)
 		. += {"It has a [cell] inserted.\n
 		[span_info("You can use a <b>screwdriver</b> to remove [cell].")]"}
@@ -419,6 +428,8 @@
 
 	var/obj/item/assembly/flash/handheld/flash1 = null
 	var/obj/item/assembly/flash/handheld/flash2 = null
+	/// Whether this head can be fitted with flashes and assembled onto a cyborg endoskeleton.
+	var/cyborg_chassis_compatible = TRUE
 
 /obj/item/bodypart/head/robot/generate_icon_key()
 	. = ..()
@@ -448,6 +459,8 @@
 
 /obj/item/bodypart/head/robot/examine(mob/user)
 	. = ..()
+	if(!cyborg_chassis_compatible)
+		return
 	if(!flash1 && !flash2)
 		. += span_info("It has two empty eye sockets for <b>flashes</b>.")
 	else
@@ -461,8 +474,8 @@
 		. += span_notice("You can remove the seated flash[single_flash ? "":"es"] with a <b>crowbar</b>.")
 
 /obj/item/bodypart/head/robot/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
-	if(!istype(tool, /obj/item/assembly/flash/handheld))
-		return NONE
+	if(!cyborg_chassis_compatible || !istype(tool, /obj/item/assembly/flash/handheld))
+		return ..()
 
 	var/obj/item/assembly/flash/handheld/flash = tool
 	if(flash1 && flash2)
@@ -484,7 +497,9 @@
 	return ITEM_INTERACT_SUCCESS
 
 /obj/item/bodypart/head/robot/crowbar_act(mob/living/user, obj/item/prytool)
-	..()
+	. = ..()
+	if(!cyborg_chassis_compatible)
+		return
 	if(flash1 || flash2)
 		prytool.play_tool_sound(src)
 		to_chat(user, span_notice("You remove the flash from [src]."))
@@ -617,6 +632,29 @@
 	body_damage_coeff = LIMB_BODY_DAMAGE_COEFFICIENT_ADVANCED
 	is_emissive = TRUE
 	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 10, /datum/material/titanium = SHEET_MATERIAL_AMOUNT * 3, /datum/material/gold = SHEET_MATERIAL_AMOUNT * 3)
+
+/obj/item/bodypart/chest/robot/advanced
+	name = "advanced robotic torso"
+	desc = "An advanced cybernetic torso with reinforced alloy plating and insulated neural conduits, built for humanoid augmentation."
+	icon_static = 'icons/mob/augmentation/advanced_augments.dmi'
+	icon = 'icons/mob/augmentation/advanced_augments.dmi'
+	max_damage = LIMB_MAX_HP_CORE_ADVANCED
+	body_damage_coeff = LIMB_BODY_DAMAGE_COEFFICIENT_CORE_ADVANCED
+	is_emissive = TRUE
+	cyborg_chassis_compatible = FALSE
+	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 20, /datum/material/titanium = SHEET_MATERIAL_AMOUNT * 5, /datum/material/gold = SHEET_MATERIAL_AMOUNT * 5)
+
+/obj/item/bodypart/head/robot/advanced
+	name = "advanced robotic head"
+	desc = "An advanced cybernetic braincase with reinforced armor plating and shielded sensor arrays, built for humanoid augmentation."
+	icon_static = 'icons/mob/augmentation/advanced_augments.dmi'
+	icon = 'icons/mob/augmentation/advanced_augments.dmi'
+	max_damage = LIMB_MAX_HP_CORE_ADVANCED
+	body_damage_coeff = LIMB_BODY_DAMAGE_COEFFICIENT_CORE_ADVANCED
+	head_flags = NONE
+	is_emissive = TRUE
+	cyborg_chassis_compatible = FALSE
+	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 10, /datum/material/titanium = SHEET_MATERIAL_AMOUNT * 4, /datum/material/gold = SHEET_MATERIAL_AMOUNT * 4)
 
 #undef ROBOTIC_LIGHT_BRUTE_MSG
 #undef ROBOTIC_MEDIUM_BRUTE_MSG

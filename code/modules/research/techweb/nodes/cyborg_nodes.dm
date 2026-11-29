@@ -38,6 +38,8 @@
 		/datum/design/advanced_r_arm,
 		/datum/design/advanced_l_leg,
 		/datum/design/advanced_r_leg,
+		/datum/design/advanced_chest,
+		/datum/design/advanced_head,
 		/datum/design/borg_upgrade_rename,
 		/datum/design/borg_upgrade_restart,
 		/datum/design/cybernetic_fangs,
